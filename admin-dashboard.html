@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB',
+                        success: '#22C55E',
+                        danger: '#EF4444',  // error → danger
+                        warning: '#F59E0B',
+                        neutral: '#F3F4F6'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-neutral min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">Admin Dashboard</h1>
+            <div class="flex items-center gap-4">
+                <span id="adminName" class="text-gray-600"></span>
+                <button onclick="logout()"
+                    class="bg-danger text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="flex gap-4 mb-6 flex-wrap">
+            <button onclick="showTab(this, 'employees')"
+                class="tab-btn bg-primary text-white px-6 py-2 rounded-lg">Employees</button>
+            <button onclick="showTab(this, 'attendance')"
+                class="tab-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg">Attendance</button>
+            <button onclick="showTab(this, 'vacations')"
+                class="tab-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg">Vacation Requests</button>
+            <button onclick="showTab(this, 'absences')"
+                class="tab-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-lg">Absences</button>
+        </div>
+
+        <!-- Employees Tab -->
+        <div id="employeesTab" class="tab-content">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Employee Management</h2>
+                    <button onclick="openAddEmployeeModal()"
+                        class="bg-success text-white px-4 py-2 rounded-lg hover:bg-green-600">
+                        + Add Employee
+                    </button>
+                </div>
+                <div id="employeesList" class="overflow-x-auto">
+                    <!-- Table here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Tab -->
+        <div id="attendanceTab" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Monthly Attendance</h2>
+                    <button onclick="exportToExcel()"
+                        class="bg-success text-white px-4 py-2 rounded-lg hover:bg-green-600">
+                        Export Excel
+                    </button>
+                </div>
+                <div id="attendanceTable" class="overflow-x-auto">
+                    <!-- Table here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Vacation Requests Tab -->
+        <div id="vacationsTab" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4">Vacation Requests</h2>
+                <div id="vacationsList">
+                    <!-- List here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Absences Tab -->
+        <div id="absencesTab" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4">Absence Reports</h2>
+                <div id="absencesList">
+                    <!-- List here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal"
+        class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Yangi Xodim Qo‘shish</h3>
+                <button onclick="closeAddEmployeeModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="addEmployeeForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ism</label>
+                        <input type="text" id="firstName" required
+                            class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Familiya</label>
+                        <input type="text" id="lastName" required
+                            class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="employeeEmail" required
+                        class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Parol</label>
+                    <input type="password" id="employeePassword" required minlength="6"
+                        class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Kamida 6 belgi</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Lavozim</label>
+                    <input type="text" id="position" required
+                        class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="Masalan: Developer">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Smena turi</label>
+                    <select id="shiftType" required
+                        class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Tanlang</option>
+                        <option value="normal">08:00 - 17:00 (Oddiy)</option>
+                        <option value="extended">08:00 - 20:00 (Uzaytirilgan)</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button type="submit" id="saveEmployeeBtn"
+                        class="flex-1 bg-success text-white py-2 rounded-lg hover:bg-green-600 transition-colors font-medium flex items-center justify-center gap-2">
+                        <span id="saveText">Saqlash</span>
+                        <svg id="saveSpinner" class="hidden animate-spin h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="closeAddEmployeeModal()"
+                        class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition-colors font-medium">
+                        Bekor qilish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (Compat mode) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/absences.js"></script>
+    <script src="js/attendance.js"></script>
+</body>
+
+</html>

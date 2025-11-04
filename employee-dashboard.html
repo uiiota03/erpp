@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB',
+                        success: '#22C55E',
+                        error: '#EF4444',
+                        warning: '#F59E0B',
+                        neutral: '#F3F4F6'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-neutral min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">Employee Dashboard</h1>
+            <div class="flex items-center gap-4">
+                <span id="employeeName" class="text-gray-600"></span>
+                <button onclick="logout()" class="bg-error text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Check-in Section -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Today's Attendance</h2>
+            <div class="flex gap-4">
+                <button id="checkInBtn" onclick="checkIn()" class="bg-success text-white px-6 py-3 rounded-lg hover:bg-green-600 transition-colors">
+                    ✓ Check In
+                </button>
+                <button id="checkOutBtn" onclick="checkOut()" disabled class="bg-warning text-white px-6 py-3 rounded-lg opacity-50 cursor-not-allowed">
+                    → Check Out
+                </button>
+            </div>
+            <div id="todayStatus" class="mt-4 text-gray-600"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-bold mb-4">Request Vacation</h3>
+                <button onclick="openVacationModal()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                    Submit Request
+                </button>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-bold mb-4">Report Absence</h3>
+                <button onclick="openAbsenceModal()" class="bg-warning text-white px-4 py-2 rounded-lg hover:bg-yellow-600">
+                    Report Absence
+                </button>
+            </div>
+        </div>
+
+        <!-- My Attendance Calendar -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4">My Attendance</h2>
+            <div id="attendanceCalendar">
+                <!-- Calendar will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/employee.js"></script>
+</body>
+</html>
